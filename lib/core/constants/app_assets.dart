@@ -10,7 +10,7 @@ sealed class AppAssets {
   static const String me = 'assets/images/me.webp';
 
   // svgs
-  static const String signature = 'assets/svgs/signature.svg';
+  static const String logo = 'assets/svgs/logo.svg';
   static const String homeCover = 'assets/svgs/hero-devices.svg';
   static const String js = 'assets/svgs/js.svg';
   static const String ts = 'assets/svgs/typescript.svg';
@@ -54,7 +54,7 @@ sealed class AppAssets {
   /// Vector assets, warmed through flutter_svg's own cache. Kept separate
   /// because the two caches are unrelated and warmed differently.
   static const List<String> svgs = [
-    signature,
+    logo,
     homeCover,
     js,
     ts,

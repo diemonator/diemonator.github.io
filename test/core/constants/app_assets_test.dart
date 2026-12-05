@@ -33,7 +33,7 @@ void main() {
     final all = [...AppAssets.images, ...AppAssets.svgs];
 
     expect(all.toSet(), hasLength(all.length), reason: 'duplicate entries');
-    expect(all, contains(AppAssets.signature));
+    expect(all, contains(AppAssets.logo));
     expect(all, contains(AppAssets.me));
     expect(all, contains(AppAssets.cover));
   });

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../themes/app_colors.dart';
 import '../themes/app_spacing.dart';
 import '../themes/theme_extension.dart';
 
@@ -12,7 +13,7 @@ class BulletText extends StatelessWidget {
   final String text;
   final TextStyle? style;
 
-  static const double _dotSize = 5;
+  static const double _dotSize = 6;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +39,7 @@ class BulletText extends StatelessWidget {
               height: _dotSize,
               decoration: BoxDecoration(
                 shape: .circle,
-                color: context.colors.primary,
+                gradient: AppColors.brandGradient(context.colors),
               ),
             ),
           ),

@@ -23,6 +23,12 @@ void main() {
   ) async {
     final router = createRouter();
 
+    // The aurora loops forever; with reduce-motion on it holds still, so
+    // pumpAndSettle can settle. Reveals also show their end state at once.
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
     await tester.pumpWidget(
       BlocProvider<AppBloc>(
         create: (context) => GetIt.I<AppBloc>(),

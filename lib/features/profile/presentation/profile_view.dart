@@ -2,11 +2,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/extensions/language_extensions.dart';
+import '../../../core/extensions/media_query_extensions.dart';
+import '../../../core/themes/app_colors.dart';
 import '../../../core/themes/app_spacing.dart';
 import '../../../core/themes/theme_extension.dart';
-import '../../../core/widgets/animation_frame_fade.dart';
-import '../../../core/widgets/content_column.dart';
+import '../../../core/widgets/fx/fancy_card.dart';
+import '../../../core/widgets/fx/reveal.dart';
 import '../../../core/widgets/section_heading.dart';
+import '../../main/presentation/widgets/footer.dart';
 import '../domain/models/timeline_entry.dart';
 import 'bloc/profile_bloc.dart';
 import 'bloc/profile_state.dart';
@@ -19,35 +22,75 @@ class ProfileView extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = context.appLocalizations;
 
-    return AnimationFrameFade(
-      child: BlocBuilder<ProfileBloc, ProfileState>(
-        builder: (context, state) {
-          return ListView(
-            children: [
-              ContentColumn(
-                children: [
-                  const SizedBox(height: AppSpacing.xl),
-                  SectionHeading(
-                    eyebrow: lang.profile,
-                    title: lang.personalProfile,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  SelectableText(
-                    lang.personalDescription,
-                    style: context.textTheme.bodyLarge?.copyWith(
-                      color: context.colors.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xxl),
-                  _Timeline(title: lang.workExperience, entries: state.work),
-                  const SizedBox(height: AppSpacing.xxl),
-                  _Timeline(title: lang.education, entries: state.education),
-                  const SizedBox(height: AppSpacing.xxl),
-                ],
+    return BlocBuilder<ProfileBloc, ProfileState>(
+      builder: (context, state) {
+        return ListView(
+          padding: context.pagePadding,
+          children: [
+            Reveal(
+              child: SectionHeading(
+                eyebrow: lang.profile,
+                title: lang.personalProfile,
+                style: context.textTheme.displaySmall,
               ),
-            ],
-          );
-        },
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Reveal(
+              delay: const Duration(milliseconds: 120),
+              child: _Intro(lang.personalDescription),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            _Timeline(title: lang.workExperience, entries: state.work),
+            const SizedBox(height: AppSpacing.xxl),
+            _Timeline(title: lang.education, entries: state.education),
+            const Footer(),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// The personal description in a glass card with a gradient accent bar.
+class _Intro extends StatelessWidget {
+  const _Intro(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return FancyCard(
+      tilt: false,
+      padding: EdgeInsets.all(
+        context.isMobileScreen ? AppSpacing.lg : AppSpacing.xl,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 4,
+            height: 56,
+            decoration: BoxDecoration(
+              gradient: AppColors.brandGradient(
+                colors,
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.lg),
+          Expanded(
+            child: SelectableText(
+              text,
+              style: context.textTheme.bodyLarge?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -62,16 +105,16 @@ class _Timeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: .start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeading(title: title),
+        Reveal(child: SectionHeading(title: title)),
         const SizedBox(height: AppSpacing.xl),
-        ...entries.indexed.map(
-          (indexed) => ProfileTimelineTile(
-            entry: indexed.$2,
-            isLast: indexed.$1 == entries.length - 1,
+        for (final (index, entry) in entries.indexed)
+          ProfileTimelineTile(
+            entry: entry,
+            index: index,
+            isLast: index == entries.length - 1,
           ),
-        ),
       ],
     );
   }

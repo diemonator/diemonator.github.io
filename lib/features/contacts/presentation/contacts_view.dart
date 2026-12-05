@@ -1,13 +1,23 @@
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/extensions/language_extensions.dart';
 import '../../../core/extensions/media_query_extensions.dart';
+import '../../../core/themes/app_colors.dart';
 import '../../../core/themes/app_spacing.dart';
 import '../../../core/themes/theme_extension.dart';
-import '../../../core/widgets/animation_frame_fade.dart';
+import '../../../core/widgets/fx/fancy_card.dart';
+import '../../../core/widgets/fx/gradient_text.dart';
+import '../../../core/widgets/fx/motion.dart';
+import '../../../core/widgets/fx/reveal.dart';
+import '../../../core/widgets/section_heading.dart';
+import '../../main/presentation/widgets/footer.dart';
 import '../domain/models/contact_method.dart';
+import '../domain/models/social_link.dart';
 import 'bloc/contacts_bloc.dart';
 import 'bloc/contacts_event.dart';
 import 'bloc/contacts_state.dart';
@@ -19,29 +29,34 @@ class ContactsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final isTabletSized = context.isTabletSizedScreen;
 
-    return AnimationFrameFade(
-      child: SingleChildScrollView(
-        padding: context.contentPadding.copyWith(
-          top: AppSpacing.xxl,
-          bottom: AppSpacing.xxl,
-        ),
-        child: isTabletSized
-            ? const Column(
-                crossAxisAlignment: .start,
-                children: [
-                  _Title(),
-                  SizedBox(height: AppSpacing.xxl),
-                  _Details(),
-                ],
-              )
-            : const Row(
-                crossAxisAlignment: .start,
+    return SingleChildScrollView(
+      padding: context.pagePadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (isTabletSized)
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Title(),
+                SizedBox(height: AppSpacing.xxl),
+                _Details(),
+              ],
+            )
+          else
+            const Padding(
+              padding: EdgeInsets.only(top: AppSpacing.xxl),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: _Title()),
                   SizedBox(width: AppSpacing.xxxl),
                   Expanded(child: _Details()),
                 ],
               ),
+            ),
+          const Footer(),
+        ],
       ),
     );
   }
@@ -54,27 +69,128 @@ class _Title extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = context.appLocalizations;
 
-    return Column(
-      crossAxisAlignment: .start,
-      mainAxisSize: .min,
+    return Stack(
       children: [
-        Text(
-          lang.contacts.toUpperCase(),
-          style: context.textTheme.labelSmall?.copyWith(
-            color: context.colors.primary,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        SelectableText(lang.getInTouch, style: context.textTheme.displayMedium),
-        const SizedBox(height: AppSpacing.md),
-        SelectableText(
-          lang.sayHello,
-          style: context.textTheme.bodyLarge?.copyWith(
-            color: context.colors.onSurfaceVariant,
-          ),
+        const Positioned.fill(child: _Orb()),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Reveal(child: EyebrowPill(lang.contacts)),
+            const SizedBox(height: AppSpacing.md),
+            Reveal(
+              delay: const Duration(milliseconds: 80),
+              child: GradientText(
+                lang.getInTouch,
+                style: context.textTheme.displayLarge,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Reveal(
+              delay: const Duration(milliseconds: 160),
+              child: SelectableText(
+                lang.sayHello,
+                style: context.textTheme.bodyLarge?.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
+  }
+}
+
+/// Two soft brand-coloured glows drifting behind the headline. Painted
+/// radial gradients on a ticker; holds still under reduce-motion.
+class _Orb extends StatefulWidget {
+  const _Orb();
+
+  @override
+  State<_Orb> createState() => _OrbState();
+}
+
+class _OrbState extends State<_Orb> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 14),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (context.reduceMotion) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: CustomPaint(
+        painter: _OrbPainter(animation: _controller, colors: context.colors),
+      ),
+    );
+  }
+}
+
+class _OrbPainter extends CustomPainter {
+  _OrbPainter({required this.animation, required this.colors})
+    : super(repaint: animation);
+
+  final Animation<double> animation;
+  final ColorScheme colors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final a = animation.value * 2 * math.pi;
+    final r = math.min(size.shortestSide, 320.0);
+    final strength = colors.brightness == Brightness.dark ? 0.32 : 0.2;
+
+    void glow(Offset center, Color color, double radius) {
+      canvas.drawCircle(
+        center,
+        radius,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              color.withValues(alpha: strength),
+              color.withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromCircle(center: center, radius: radius)),
+      );
+    }
+
+    glow(
+      Offset(
+        size.width * 0.3 + math.cos(a) * r * 0.25,
+        size.height * 0.45 + math.sin(a) * r * 0.15,
+      ),
+      colors.primary,
+      r * 0.9,
+    );
+    glow(
+      Offset(
+        size.width * 0.6 + math.cos(a + math.pi) * r * 0.2,
+        size.height * 0.4 + math.sin(a * 2) * r * 0.12,
+      ),
+      colors.tertiary,
+      r * 0.7,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_OrbPainter oldDelegate) {
+    return oldDelegate.colors != colors || oldDelegate.animation != animation;
   }
 }
 
@@ -89,45 +205,37 @@ class _Details extends StatelessWidget {
     return BlocBuilder<ContactsBloc, ContactsState>(
       builder: (context, state) {
         return Column(
-          crossAxisAlignment: .start,
-          mainAxisSize: .min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            ...state.methods.map(
-              (method) => _ContactRow(
-                method: method,
-                onTap: () => bloc.add(ContactsOpenMethodEvent(method)),
+            for (final (index, method) in state.methods.indexed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Reveal(
+                  delay: Duration(milliseconds: 80 * index),
+                  child: _ContactRow(
+                    method: method,
+                    onTap: () => bloc.add(ContactsOpenMethodEvent(method)),
+                  ),
+                ),
               ),
-            ),
             const SizedBox(height: AppSpacing.xl),
-            Text(
-              lang.follow.toUpperCase(),
-              style: context.textTheme.labelSmall?.copyWith(
-                color: context.colors.onSurfaceVariant,
-              ),
-            ),
+            Reveal(child: EyebrowPill(lang.follow)),
             const SizedBox(height: AppSpacing.md),
             Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
-              children: state.links
-                  .map(
-                    (link) => IconButton.outlined(
-                      onPressed: () => bloc.add(ContactsOpenLinkEvent(link)),
-                      // The asset name is the only thing identifying the
-                      // network, so it doubles as the accessible label.
-                      tooltip: link.url,
-                      icon: SvgPicture.asset(
-                        link.svgPath,
-                        height: 22,
-                        width: 22,
-                        colorFilter: ColorFilter.mode(
-                          context.colors.onSurface,
-                          .srcIn,
-                        ),
-                      ),
+              children: [
+                for (final (index, link) in state.links.indexed)
+                  Reveal(
+                    delay: Duration(milliseconds: 60 * index),
+                    offset: 20,
+                    child: _SocialButton(
+                      link: link,
+                      onTap: () => bloc.add(ContactsOpenLinkEvent(link)),
                     ),
-                  )
-                  .toList(growable: false),
+                  ),
+              ],
             ),
           ],
         );
@@ -136,49 +244,180 @@ class _Details extends StatelessWidget {
   }
 }
 
-class _ContactRow extends StatelessWidget {
+/// A glass card per contact method. Tappable ones get an arrow that slides
+/// out toward the corner on hover; plain facts (the address) stay static and
+/// selectable.
+class _ContactRow extends StatefulWidget {
   const _ContactRow({required this.method, required this.onTap});
 
   final ContactMethod method;
   final VoidCallback onTap;
 
   @override
+  State<_ContactRow> createState() => _ContactRowState();
+}
+
+class _ContactRowState extends State<_ContactRow> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
+    final method = widget.method;
     final label = method.label;
     final text = label != null ? label(context.appLocalizations) : method.value;
     final isTappable = method.action != ContactAction.none;
+    final colors = context.colors;
+    final style = context.textTheme.bodyLarge?.copyWith(
+      color: isTappable ? colors.onSurface : colors.onSurfaceVariant,
+      fontWeight: isTappable ? FontWeight.w600 : null,
+    );
+    final duration = context.reduceMotion ? Duration.zero : Motion.fast;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: InkWell(
-        onTap: isTappable ? onTap : null,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: AppSpacing.sm,
-            horizontal: AppSpacing.xs,
+    final row = Row(
+      children: [
+        AnimatedContainer(
+          duration: duration,
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+            gradient: _hovered ? AppColors.brandGradient(colors) : null,
+            color: _hovered ? null : colors.primary.withValues(alpha: 0.12),
           ),
-          child: Row(
-            children: [
-              Icon(
-                method.icon,
+          child: Icon(
+            method.icon,
+            size: 20,
+            color: _hovered ? colors.onPrimary : colors.primary,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: isTappable
+              ? Text(text, style: style)
+              : SelectableText(text, style: style),
+        ),
+        if (isTappable) ...[
+          const SizedBox(width: AppSpacing.sm),
+          AnimatedSlide(
+            offset: _hovered ? const Offset(0.25, -0.25) : Offset.zero,
+            duration: duration,
+            curve: Motion.spring,
+            child: AnimatedScale(
+              scale: _hovered ? 1.15 : 1,
+              duration: duration,
+              child: Icon(
+                Icons.arrow_outward_rounded,
                 size: 20,
-                color: context.colors.onSurfaceVariant,
+                color: _hovered ? colors.tertiary : colors.primary,
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  text,
-                  style: context.textTheme.bodyLarge?.copyWith(
-                    color: isTappable
-                        ? context.colors.onSurface
-                        : context.colors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ],
+    );
+
+    final card = FancyCard(
+      tilt: false,
+      onTap: isTappable ? widget.onTap : null,
+      semanticLabel: isTappable ? text : null,
+      borderRadius: AppSpacing.radiusLg,
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: row,
+    );
+
+    if (!isTappable) {
+      return card;
+    }
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: card,
+    );
+  }
+}
+
+/// Round glass tile that lifts and tilts a little on hover, ticks a haptic
+/// on press and opens the link.
+class _SocialButton extends StatefulWidget {
+  const _SocialButton({required this.link, required this.onTap});
+
+  final SocialLink link;
+  final VoidCallback onTap;
+
+  @override
+  State<_SocialButton> createState() => _SocialButtonState();
+}
+
+class _SocialButtonState extends State<_SocialButton> {
+  static const double _size = 56;
+
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final duration = context.reduceMotion ? Duration.zero : Motion.medium;
+
+    // The asset name is the only thing identifying the network, so the url
+    // doubles as the accessible label.
+    return Tooltip(
+      message: widget.link.url,
+      child: AnimatedSlide(
+        offset: _hovered ? const Offset(0, -0.12) : Offset.zero,
+        duration: duration,
+        curve: Motion.spring,
+        child: AnimatedRotation(
+          turns: _hovered ? -0.03 : 0,
+          duration: duration,
+          curve: Motion.spring,
+          child: AnimatedContainer(
+            duration: duration,
+            width: _size,
+            height: _size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.glass(colors),
+              border: Border.all(
+                color: _hovered
+                    ? colors.primary.withValues(alpha: 0.6)
+                    : colors.outlineVariant,
+                width: 1.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: _hovered
+                      ? colors.primary.withValues(alpha: 0.35)
+                      : colors.shadow.withValues(alpha: 0.08),
+                  blurRadius: _hovered ? 28 : 12,
+                  spreadRadius: -4,
+                  offset: Offset(0, _hovered ? 12 : 6),
+                ),
+              ],
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              shape: const CircleBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onHover: (hovered) => setState(() => _hovered = hovered),
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  widget.onTap();
+                },
+                child: Center(
+                  child: SvgPicture.asset(
+                    widget.link.svgPath,
+                    height: 24,
+                    width: 24,
+                    colorFilter: ColorFilter.mode(
+                      colors.onSurface,
+                      BlendMode.srcIn,
+                    ),
                   ),
                 ),
               ),
-              if (isTappable)
-                Icon(Icons.north_east, size: 16, color: context.colors.primary),
-            ],
+            ),
           ),
         ),
       ),

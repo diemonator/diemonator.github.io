@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher_string.dart';
@@ -19,28 +20,13 @@ class SettingsPopupMenu extends StatelessWidget {
     final lang = context.appLocalizations;
     final appBloc = context.read<AppBloc>();
 
+    // Dark mode lives on its own ThemeToggle beside this menu.
     return PopupMenuButton(
-      icon: const Icon(Icons.settings),
+      icon: const Icon(Icons.tune_rounded),
+      tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+      offset: const Offset(0, 52),
+      onOpened: HapticFeedback.selectionClick,
       itemBuilder: (context) => [
-        PopupMenuItem(
-          child: ListTile(
-            title: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Text(lang.darkMode),
-            ),
-            trailing: BlocBuilder<AppBloc, AppState>(
-              builder: (context, state) {
-                return Switch(
-                  value: state.themeMode == ThemeMode.dark,
-                  onChanged: (value) {
-                    Navigator.pop(context);
-                    appBloc.add(const ToggleThemeEvent());
-                  },
-                );
-              },
-            ),
-          ),
-        ),
         if (isRunningOnMobileWeb)
           PopupMenuItem(
             child: ListTile(

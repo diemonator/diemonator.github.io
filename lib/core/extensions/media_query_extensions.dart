@@ -15,11 +15,6 @@ extension MediaQueryExtensions on BuildContext {
   /// instead of longer lines.
   static const double maxContentWidth = 1100;
 
-  /// NavigationRail with [NavigationRailLabelType.all] is ~80 wide.
-  /// ponytail: constant, not measured — bump it if the rail gains a leading
-  /// widget or extended labels.
-  static const double _navRailWidth = 80;
-
   bool get _isMobileLayoutEnabled {
     return read<AppBloc>().state.isMobileLayoutEnabled;
   }
@@ -44,10 +39,20 @@ extension MediaQueryExtensions on BuildContext {
     return (!kIsWeb || _isMobileLayoutEnabled) && screenWidth > tabletScreen;
   }
 
-  /// Width actually available to a section, i.e. minus the navigation rail
-  /// that the desktop layout puts beside it.
-  double get contentWidth {
-    return screenWidth - (isMobileScreen ? 0 : _navRailWidth);
+  /// Width available to a section. Navigation floats over the page, so this
+  /// is the full window.
+  double get contentWidth => screenWidth;
+
+  /// [contentPadding] plus room for the floating navigation chrome, which the
+  /// shell reports through MediaQuery padding. Use it for a page's scroll
+  /// view so content starts below the top bar and ends above the bottom one.
+  EdgeInsets get pagePadding {
+    final insets = MediaQuery.paddingOf(this);
+
+    return contentPadding.copyWith(
+      top: insets.top + 24,
+      bottom: insets.bottom + 32,
+    );
   }
 
   /// Side gutters for readable text: a small margin on phones, growing into
