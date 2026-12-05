@@ -8,6 +8,7 @@ import 'package:portfolio/features/app/presentation/bloc/app_bloc.dart';
 import 'package:portfolio/features/contacts/presentation/contacts_view.dart';
 import 'package:portfolio/features/home/presentation/home_view.dart';
 import 'package:portfolio/features/main/presentation/main_view.dart';
+import 'package:portfolio/features/main/presentation/widgets/pill_nav.dart';
 import 'package:portfolio/features/portfolio/presentation/portfolio_view.dart';
 import 'package:portfolio/features/profile/presentation/profile_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,6 +25,11 @@ Future<void> _pumpApp(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
+  // The aurora loops forever; with reduce-motion on it holds still, so
+  // pumpAndSettle can settle. Reveals also show their end state at once.
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 
   await GetIt.I.reset();
   DiExtensions.resetInitGuard();
@@ -69,13 +75,17 @@ void main() {
     });
   }
 
-  testWidgets('phone shows the bottom bar, desktop the rail', (tester) async {
+  testWidgets('phone docks the nav pill at the bottom, desktop at the top', (
+    tester,
+  ) async {
+    const bottomNav = ValueKey('bottomNav');
+
     await _pumpApp(tester, _sizes['phone']!);
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationRail), findsNothing);
+    expect(find.byType(PillNav), findsOneWidget);
+    expect(find.byKey(bottomNav), findsOneWidget);
 
     await _pumpApp(tester, _sizes['desktop']!);
-    expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(PillNav), findsOneWidget);
+    expect(find.byKey(bottomNav), findsNothing);
   });
 }

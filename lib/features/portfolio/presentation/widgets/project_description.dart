@@ -18,8 +18,15 @@ class ProjectDescription extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = context.textTheme.bodyMedium?.copyWith(
-      color: context.colors.onSurfaceVariant,
+    final colors = context.colors;
+    // Prose reads as the lead in full contrast; bullets sit a step quieter.
+    final proseStyle = context.textTheme.bodyLarge?.copyWith(
+      color: colors.onSurface,
+      height: 1.6,
+    );
+    final bulletStyle = context.textTheme.bodyMedium?.copyWith(
+      color: colors.onSurfaceVariant,
+      height: 1.5,
     );
 
     return Column(
@@ -27,9 +34,9 @@ class ProjectDescription extends StatelessWidget {
       children: [
         for (final block in _parse(description))
           if (block.isBullet)
-            BulletText(block.text, style: style)
+            BulletText(block.text, style: bulletStyle)
           else ...[
-            SelectableText(block.text, style: style),
+            SelectableText(block.text, style: proseStyle),
             const SizedBox(height: AppSpacing.sm),
           ],
       ],

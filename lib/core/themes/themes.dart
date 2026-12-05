@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
@@ -17,11 +19,21 @@ ThemeData buildTheme({required Brightness brightness, required bool compact}) {
     colorScheme: colors,
     textTheme: text,
     scaffoldBackgroundColor: colors.surface,
+    // Material's default web/Android transitions fade (FadeTransition →
+    // saveLayer). The Cupertino slide only translates and draws a gradient
+    // shadow, and brings back-swipe for free.
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        for (final platform in TargetPlatform.values)
+          platform: const CupertinoPageTransitionsBuilder(),
+      },
+    ),
+    splashFactory: InkRipple.splashFactory,
     // Flat by default: separation comes from hairlines and surface tints
     // rather than shadows, which read as muddy on the warm dark ground.
     cardTheme: CardThemeData(
       elevation: 0,
-      color: colors.surfaceContainerLow,
+      color: AppColors.glass(colors),
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
@@ -95,9 +107,10 @@ ThemeData buildTheme({required Brightness brightness, required bool compact}) {
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: colors.surfaceContainerLow,
-      elevation: 0,
+      elevation: 8,
+      shadowColor: colors.shadow.withValues(alpha: 0.3),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         side: BorderSide(color: colors.outlineVariant),
       ),
     ),

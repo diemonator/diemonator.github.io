@@ -59,18 +59,18 @@ sealed class AppTypography {
   static TextStyle _display(double size) {
     return TextStyle(
       fontSize: size,
-      fontWeight: FontWeight.w800,
-      height: 1.05,
-      letterSpacing: -size * 0.025,
+      fontWeight: FontWeight.w900,
+      height: 1.02,
+      letterSpacing: -size * 0.022,
     );
   }
 
   static TextStyle _headline(double size) {
     return TextStyle(
       fontSize: size,
-      fontWeight: FontWeight.w700,
-      height: 1.2,
-      letterSpacing: -size * 0.015,
+      fontWeight: FontWeight.w800,
+      height: 1.15,
+      letterSpacing: -size * 0.012,
     );
   }
 }

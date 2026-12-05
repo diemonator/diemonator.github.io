@@ -14,4 +14,6 @@ sealed class AppSpacing {
   static const double radiusSm = 8;
   static const double radiusMd = 12;
   static const double radiusLg = 20;
+  static const double radiusXl = 28;
+  static const double radiusPill = 999;
 }

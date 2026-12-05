@@ -15,17 +15,29 @@ import '../../features/portfolio/presentation/portfolio_detail_view.dart';
 import '../../features/portfolio/presentation/portfolio_view.dart';
 import '../../features/profile/presentation/bloc/profile_bloc.dart';
 import '../../features/profile/presentation/profile_view.dart';
+import '../extensions/media_query_extensions.dart';
+import '../widgets/fx/aurora_background.dart';
+import '../widgets/fx/circular_reveal_transition.dart';
 import 'app_routes.dart';
 
 const _rootNavigatorKey = GlobalObjectKey<NavigatorState>('root');
 
-/// Every section page fades in the same way, so the builder lives here once.
-CustomTransitionPage<void> _fadePage(Widget child, {LocalKey? key}) {
+/// Every section page grows out of the navigation in an expanding circle:
+/// from the bottom pill on phones, from the top pill elsewhere. Each page
+/// carries its own [AuroraBackground] so it is opaque over the outgoing one.
+CustomTransitionPage<void> _revealPage(Widget child) {
   return CustomTransitionPage(
-    key: key,
+    transitionDuration: const Duration(milliseconds: 650),
+    reverseTransitionDuration: const Duration(milliseconds: 450),
     transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-        FadeTransition(opacity: animation, child: child),
-    child: child,
+        CircularRevealTransition(
+          animation: animation,
+          origin: context.isMobileScreen
+              ? Alignment.bottomCenter
+              : Alignment.topCenter,
+          child: child,
+        ),
+    child: AuroraBackground(child: child),
   );
 }
 
@@ -40,7 +52,7 @@ GoRoute _sectionRoute(
   return GoRoute(
     name: route.name,
     path: route.path,
-    pageBuilder: (context, state) => _fadePage(builder()),
+    pageBuilder: (context, state) => _revealPage(builder()),
     routes: children,
   );
 }
@@ -61,8 +73,8 @@ GoRouter createRouter() => GoRouter(
   onException: (context, state, router) => router.go(AppRoutes.home.path),
   routes: [
     ShellRoute(
-      pageBuilder: (context, state, child) => _fadePage(
-        BlocProvider<MainBloc>(
+      pageBuilder: (context, state, child) => NoTransitionPage(
+        child: BlocProvider<MainBloc>(
           create: (context) => GetIt.I<MainBloc>(),
           child: MainView(child, key: state.pageKey),
         ),
@@ -90,7 +102,9 @@ GoRouter createRouter() => GoRouter(
                   builder: (context, state) =>
                       BlocProvider<PortfolioDetailBloc>(
                         create: (context) => GetIt.I<PortfolioDetailBloc>(),
-                        child: const PortfolioDetailView(),
+                        child: const AuroraBackground(
+                          child: PortfolioDetailView(),
+                        ),
                       ),
                 ),
               )

@@ -163,12 +163,12 @@ void main() {
     testWidgets('gridChildCountAndRatio scales columns with width', (
       tester,
     ) async {
-      // contentWidth = width - 80 rail; one column per 360, clamped to 1..4.
+      // contentWidth = full width; one column per 360, clamped to 1..4.
       for (final (width, columns) in [
-        (400.0, 1), // phone: 400 content
-        (780.0, 1), // 700 content
-        (800.0, 2), // 720 content
-        (2400.0, 4), // 2320 content, clamped
+        (400.0, 1), // phone
+        (719.0, 1),
+        (720.0, 2),
+        (2400.0, 4), // clamped
       ]) {
         await tester.pumpWidget(pumpWidgetWithMedia(tester, width));
         final BuildContext context = tester.element(find.byType(SizedBox));
@@ -196,7 +196,7 @@ void main() {
       await tester.pumpWidget(pumpWidgetWithMedia(tester, 2000));
       context = tester.element(find.byType(SizedBox));
       final padding = context.contentPadding;
-      expect(padding.left, (2000 - 80 - 1100) / 2);
+      expect(padding.left, (2000 - 1100) / 2);
       expect(
         context.contentWidth - padding.horizontal,
         MediaQueryExtensions.maxContentWidth,

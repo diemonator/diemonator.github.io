@@ -71,41 +71,5 @@ void main() {
       expect(find.textContaining('Profile:'), findsOneWidget);
       expect(find.textContaining('Contacts:'), findsOneWidget);
     });
-
-    testWidgets('navRailItems generates correct list', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Builder(
-            builder: (context) {
-              final items = context.navRailItems;
-              return Text('RailItems: ${items.length}');
-            },
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('RailItems: ${AppRoutes.tabs.length}'), findsOneWidget);
-    });
-
-    testWidgets('navBarItems generates correct list', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Builder(
-            builder: (context) {
-              final items = context.navBarItems;
-              return Text('Items: ${items.length}');
-            },
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Items: ${AppRoutes.tabs.length}'), findsOneWidget);
-    });
   });
 }
