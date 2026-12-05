@@ -5,7 +5,12 @@
   "portfolio": "Portfolio",
   "profile": "Profile",
   "contacts": "Contacts",
-  "footer": "Copyright © 2025 Emil Karamihov. All rights reserved.",
+  "footer": "Copyright © {year} Emil Karamihov. All rights reserved.",
+  "@footer": {
+    "placeholders": {
+      "year": {"type": "int"}
+    }
+  },
   "darkMode": "Dark mode",
   "optimisedMobile": "Optimised for mobile",
   "underConstruction": "This page is under construction",
