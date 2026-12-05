@@ -8,7 +8,7 @@ import '../../../../core/themes/app_spacing.dart';
 import '../../../../core/themes/theme_extension.dart';
 
 /// Sign-off at the end of every page's scroll content: a gradient hairline,
-/// the signature and the copyright line.
+/// the EK mark and the copyright line.
 class Footer extends StatelessWidget {
   const Footer({super.key});
 
@@ -34,14 +34,7 @@ class Footer extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          SvgPicture.asset(
-            AppAssets.signature,
-            height: 28,
-            colorFilter: ColorFilter.mode(
-              colors.onSurfaceVariant,
-              BlendMode.srcIn,
-            ),
-          ),
+          SvgPicture.asset(AppAssets.logo, height: 32, width: 32),
           const SizedBox(height: AppSpacing.sm),
           SelectableText(
             context.appLocalizations.footer,

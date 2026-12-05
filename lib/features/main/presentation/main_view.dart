@@ -138,7 +138,7 @@ class _DesktopTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const GlassPill(child: _HomeSignature(height: 36)),
+        const GlassPill(child: _HomeLogo(size: 34, showName: true)),
         const Spacer(),
         PillNav(
           currentIndex: currentIndex,
@@ -171,7 +171,7 @@ class _MobileTopBar extends StatelessWidget {
     return GlassPill(
       child: Row(
         children: [
-          const _HomeSignature(height: 30),
+          const _HomeLogo(size: 30),
           Expanded(
             child: Center(
               // The title rolls up into place; old one rolls out. Slide inside
@@ -204,10 +204,15 @@ class _MobileTopBar extends StatelessWidget {
   }
 }
 
-class _HomeSignature extends StatelessWidget {
-  const _HomeSignature({required this.height});
+/// The EK mark (and, on wide screens, the name) that leads home.
+class _HomeLogo extends StatelessWidget {
+  const _HomeLogo({required this.size, this.showName = false});
 
-  final double height;
+  final double size;
+  final bool showName;
+
+  /// A proper noun, so not localized.
+  static const String _name = 'Emil Karamihov';
 
   @override
   Widget build(BuildContext context) {
@@ -222,17 +227,21 @@ class _HomeSignature extends StatelessWidget {
           context.read<MainBloc>().add(MainSyncRouteEvent(AppRoutes.home.path));
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.xxs,
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.xxs,
+            AppSpacing.xxs,
+            showName ? AppSpacing.md : AppSpacing.xxs,
+            AppSpacing.xxs,
           ),
-          child: SvgPicture.asset(
-            AppAssets.signature,
-            height: height,
-            colorFilter: ColorFilter.mode(
-              context.colors.onSurface,
-              BlendMode.srcIn,
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SvgPicture.asset(AppAssets.logo, height: size, width: size),
+              if (showName) ...[
+                const SizedBox(width: AppSpacing.sm),
+                Text(_name, style: context.textTheme.titleSmall),
+              ],
+            ],
           ),
         ),
       ),
