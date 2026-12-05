@@ -37,7 +37,7 @@ class Footer extends StatelessWidget {
           SvgPicture.asset(AppAssets.logo, height: 32, width: 32),
           const SizedBox(height: AppSpacing.sm),
           SelectableText(
-            context.appLocalizations.footer,
+            context.appLocalizations.footer(DateTime.now().year),
             textAlign: TextAlign.center,
             style: context.textTheme.bodySmall?.copyWith(
               color: colors.onSurfaceVariant,

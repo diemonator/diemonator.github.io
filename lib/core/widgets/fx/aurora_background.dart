@@ -49,10 +49,14 @@ class _AuroraBackgroundState extends State<AuroraBackground>
       children: [
         Positioned.fill(
           child: RepaintBoundary(
-            child: CustomPaint(
-              painter: _AuroraPainter(_controller, colors),
-              foregroundPainter: _DotGridPainter(colors),
-            ),
+            child: CustomPaint(painter: _AuroraPainter(_controller, colors)),
+          ),
+        ),
+        // Its own layer: the grid is static, so it is recorded once instead
+        // of with every aurora frame.
+        Positioned.fill(
+          child: RepaintBoundary(
+            child: CustomPaint(painter: _DotGridPainter(colors)),
           ),
         ),
         widget.child,

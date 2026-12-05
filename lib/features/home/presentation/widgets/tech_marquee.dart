@@ -95,19 +95,23 @@ class _TechMarqueeState extends State<TechMarquee>
               child: OverflowBox(
                 maxWidth: double.infinity,
                 alignment: Alignment.centerLeft,
-                child: AnimatedBuilder(
-                  animation: _controller,
-                  child: strip,
-                  builder: (context, child) {
-                    final t = widget.reverse
-                        ? 1 - _controller.value
-                        : _controller.value;
+                // Outer boundary keeps the scroll from repainting the page;
+                // inner one records the chip strip once, then only moves it.
+                child: RepaintBoundary(
+                  child: AnimatedBuilder(
+                    animation: _controller,
+                    child: RepaintBoundary(child: strip),
+                    builder: (context, child) {
+                      final t = widget.reverse
+                          ? 1 - _controller.value
+                          : _controller.value;
 
-                    return FractionalTranslation(
-                      translation: Offset(-t / _copies, 0),
-                      child: child,
-                    );
-                  },
+                      return FractionalTranslation(
+                        translation: Offset(-t / _copies, 0),
+                        child: child,
+                      );
+                    },
+                  ),
                 ),
               ),
             ),

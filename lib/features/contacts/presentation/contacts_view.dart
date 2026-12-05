@@ -111,11 +111,19 @@ class _Orb extends StatefulWidget {
   State<_Orb> createState() => _OrbState();
 }
 
-class _OrbState extends State<_Orb> with SingleTickerProviderStateMixin {
+class _OrbState extends State<_Orb> with TickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 14),
   );
+
+  /// Grows the glows from nothing once the page has settled.
+  late final AnimationController _bloom = AnimationController(
+    vsync: this,
+    duration: Motion.slow,
+  );
+
+  Animation<double>? _route;
 
   @override
   void didChangeDependencies() {
@@ -125,41 +133,93 @@ class _OrbState extends State<_Orb> with SingleTickerProviderStateMixin {
     } else if (!_controller.isAnimating) {
       _controller.repeat();
     }
+
+    // The orb's first raster is costly on web (~8 ms). Painted during the
+    // page transition it pushed that frame past 16 ms, so it waits for the
+    // transition to finish and lands in an otherwise idle frame instead.
+    final route = ModalRoute.of(context)?.animation;
+    if (route != _route) {
+      _route?.removeStatusListener(_onRouteStatus);
+      _route = route?..addStatusListener(_onRouteStatus);
+    }
+    if (route == null || route.isCompleted) {
+      _startBloom();
+    }
+  }
+
+  void _onRouteStatus(AnimationStatus status) {
+    if (status.isCompleted) {
+      _startBloom();
+    }
+  }
+
+  void _startBloom() {
+    if (_bloom.isAnimating || _bloom.isCompleted) {
+      return;
+    }
+    if (context.reduceMotion) {
+      _bloom.value = 1;
+    } else {
+      _bloom.forward();
+    }
   }
 
   @override
   void dispose() {
+    _route?.removeStatusListener(_onRouteStatus);
     _controller.dispose();
+    _bloom.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    // The page is a SingleChildScrollView, which adds no repaint boundaries
+    // of its own: without this one, every orb frame repainted all of Contacts.
     return IgnorePointer(
-      child: CustomPaint(
-        painter: _OrbPainter(animation: _controller, colors: context.colors),
+      child: RepaintBoundary(
+        child: CustomPaint(
+          painter: _OrbPainter(
+            animation: _controller,
+            bloom: CurvedAnimation(parent: _bloom, curve: Motion.emphasized),
+            colors: context.colors,
+          ),
+        ),
       ),
     );
   }
 }
 
 class _OrbPainter extends CustomPainter {
-  _OrbPainter({required this.animation, required this.colors})
-    : super(repaint: animation);
+  _OrbPainter({
+    required this.animation,
+    required this.bloom,
+    required this.colors,
+  }) : super(repaint: Listenable.merge([animation, bloom]));
 
   final Animation<double> animation;
+
+  /// 0 → 1 as the glows grow in; nothing is drawn at 0.
+  final Animation<double> bloom;
   final ColorScheme colors;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (bloom.value == 0) {
+      return;
+    }
     final a = animation.value * 2 * math.pi;
-    final r = math.min(size.shortestSide, 320.0);
+    final r = math.min(size.shortestSide, 320.0) * bloom.value;
     final strength = colors.brightness == Brightness.dark ? 0.32 : 0.2;
 
+    // drawRect over the circle's bounds, not drawCircle: the gradient fades
+    // to transparent at the radius, so it looks the same, but it reuses the
+    // radial-gradient-rect shader the aurora already compiled. drawCircle
+    // needed its own, costing a ~10 ms frame the first time Contacts opened
+    // on web.
     void glow(Offset center, Color color, double radius) {
-      canvas.drawCircle(
-        center,
-        radius,
+      canvas.drawRect(
+        Rect.fromCircle(center: center, radius: radius),
         Paint()
           ..shader = RadialGradient(
             colors: [

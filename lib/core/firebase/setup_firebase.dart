@@ -10,19 +10,22 @@ import '../../firebase_options.dart';
 Future<void> setupFirebase() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  // Not awaited: the first frame does not depend on the ping landing, and on
-  // web this round trip sits directly in front of it.
+  // Web stops here, before touching Analytics or Crashlytics:
+  // - Analytics on web drops gtag cookies, which under GDPR need a consent
+  //   banner. ponytail: mobile-only analytics instead of a banner; add a
+  //   consent flow if web traffic numbers are ever needed.
+  // - firebase_crashlytics ships no web implementation, so wiring its handlers
+  //   there turns every Flutter error into a plugin exception on top of it.
+  if (kIsWeb) {
+    return;
+  }
+
+  // Not awaited: the first frame does not depend on the ping landing.
   unawaited(
     FirebaseAnalytics.instance.logAppOpen(
       callOptions: AnalyticsCallOptions(global: true),
     ),
   );
-
-  // firebase_crashlytics ships no web implementation, so wiring these handlers
-  // there turns every Flutter error into a plugin exception on top of it.
-  if (kIsWeb) {
-    return;
-  }
 
   FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
 

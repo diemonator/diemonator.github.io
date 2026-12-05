@@ -60,7 +60,6 @@ const MapEntry<AppRoutes, List<PortfolioProject>> databasesContent = MapEntry(
       🔹 Implemented authentication, role-based access control, and security rules in Firebase.  
       🔹 Developed cloud-based apps with offline persistence and automatic sync capabilities.  
       ''',
-      gitHubLink: 'https://',
     ),
     PortfolioProject(
       svgLanguage: AppAssets.dbDoc,
@@ -75,7 +74,6 @@ const MapEntry<AppRoutes, List<PortfolioProject>> databasesContent = MapEntry(
       🔹 Worked with MongoDB Atlas for cloud-based deployment, indexing, and monitoring.  
       🔹 Developed RESTful APIs backed by MongoDB with Mongoose ORM for Node.js applications.  
       ''',
-      gitHubLink: '',
     ),
   ],
 );

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -64,7 +65,7 @@ GoRoute _sectionRoute(
 GoRouter createRouter() => GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: AppRoutes.home.path,
-  debugLogDiagnostics: true,
+  debugLogDiagnostics: kDebugMode,
   // Without this an unknown URL leaves the router holding no match, which is
   // both go_router's raw developer error screen and a "Bad state: No element"
   // out of every widget that reads the current route — MainView and RouteTitle

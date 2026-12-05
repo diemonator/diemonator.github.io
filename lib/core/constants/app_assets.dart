@@ -1,12 +1,6 @@
 sealed class AppAssets {
   // images
   static const String cover = 'assets/images/cover.webp';
-  static const String embeddedFitness = 'assets/images/embedded_fitness.webp';
-  static const String kaizenGaming = 'assets/images/kaizen_gaming.webp';
-  static const String vanderlande = 'assets/images/vanderlande.webp';
-  static const String appolica = 'assets/images/appolica.webp';
-  static const String authore = 'assets/images/author-e.webp';
-  static const String fontys = 'assets/images/fontys.webp';
   static const String me = 'assets/images/me.webp';
 
   // svgs
@@ -25,11 +19,9 @@ sealed class AppAssets {
   static const String asp = 'assets/svgs/asp.svg';
   static const String node = 'assets/svgs/node.svg';
   static const String linkedin = 'assets/svgs/linkedin.svg';
-  static const String gmail = 'assets/svgs/gmail.svg';
   static const String github = 'assets/svgs/github.svg';
   static const String budget = 'assets/svgs/budget.svg';
   static const String flutterPackage = 'assets/svgs/flutter-package.svg';
-  static const String imgur = 'assets/svgs/imgur.svg';
   static const String layers = 'assets/svgs/layers.svg';
   static const String modularplug = 'assets/svgs/modularplug.svg';
   static const String portfolio = 'assets/svgs/portfolio.svg';
@@ -40,16 +32,7 @@ sealed class AppAssets {
   static const String sql = 'assets/svgs/sql.svg';
 
   /// Raster assets, warmed through Flutter's [ImageCache].
-  static const List<String> images = [
-    cover,
-    embeddedFitness,
-    kaizenGaming,
-    vanderlande,
-    appolica,
-    authore,
-    fontys,
-    me,
-  ];
+  static const List<String> images = [cover, me];
 
   /// Vector assets, warmed through flutter_svg's own cache. Kept separate
   /// because the two caches are unrelated and warmed differently.
@@ -69,11 +52,9 @@ sealed class AppAssets {
     asp,
     node,
     linkedin,
-    gmail,
     github,
     budget,
     flutterPackage,
-    imgur,
     layers,
     modularplug,
     portfolio,

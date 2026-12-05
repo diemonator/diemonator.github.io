@@ -18,7 +18,7 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Emil Karamihov — software engineer. Portfolio of mobile, web, backend and desktop projects built with Flutter, Dart, Kotlin, Swift and .NET.">
   <meta name="theme-color" content="#F5F7FA" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#070B14" media="(prefers-color-scheme: dark)">
@@ -66,9 +66,65 @@
       #loading::after { border-color: #1B2437; border-top-color: #60A5FA; }
     }
   </style>
+  <!-- Without JS the engine never starts, so the spinner would spin forever. -->
+  <noscript><style>#loading { display: none; }</style></noscript>
 </head>
 <body>
   <div id="loading"></div>
-  <script src="flutter_bootstrap.js" async></script>
+  <!-- What crawlers and no-JS visitors get: the app itself draws on a canvas
+       that search engines can't read. -->
+  <noscript>
+    <main style="font-family: system-ui, sans-serif; max-width: 640px; margin: 4rem auto; padding: 0 1rem; color: #0F172A;">
+      <h1>Emil Karamihov — Software Engineer</h1>
+      <p>Software engineer building mobile, web, backend and desktop projects with Flutter, Dart, Kotlin, Swift and .NET.</p>
+      <p>
+        <a href="https://github.com/diemonator">GitHub</a> ·
+        <a href="https://www.linkedin.com/in/emil-karamihov-b47a66160/">LinkedIn</a>
+      </p>
+      <p>This portfolio needs JavaScript enabled to run.</p>
+    </main>
+  </noscript>
+  <script>
+    // Starts Flutter, first making sure the page is cross-origin isolated so
+    // skwasm runs multi-threaded (see coi_service_worker.js). On the very
+    // first visit the worker isn't controlling the page yet, so the page
+    // reloads once through it. The session flag stops a reload loop if
+    // isolation still fails (e.g. a browser without service workers in
+    // private mode); the app then starts single-threaded, as before.
+    (function () {
+      function start() {
+        var script = document.createElement('script');
+        script.src = 'flutter_bootstrap.js';
+        script.async = true;
+        document.body.appendChild(script);
+      }
+
+      if (window.crossOriginIsolated || !window.isSecureContext ||
+          !('serviceWorker' in navigator)) {
+        start();
+        return;
+      }
+
+      navigator.serviceWorker.register('coi_service_worker.js').then(function () {
+        if (navigator.serviceWorker.controller) {
+          // Controlled but still not isolated: reloading won't help.
+          start();
+          return;
+        }
+        var reloaded = false;
+        try {
+          reloaded = sessionStorage.getItem('coiReload') === '1';
+          sessionStorage.setItem('coiReload', '1');
+        } catch (e) {}
+        if (reloaded) {
+          start();
+          return;
+        }
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          location.reload();
+        }, { once: true });
+      }, start);
+    })();
+  </script>
 </body>
 </html>
