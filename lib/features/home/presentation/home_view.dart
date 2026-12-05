@@ -141,14 +141,20 @@ class _FloatingIllustrationState extends State<_FloatingIllustration>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      child: SvgPicture.asset(AppAssets.homeCover, width: widget.width),
-      builder: (context, child) {
-        final dy = math.sin(_controller.value * 2 * math.pi) * 8;
+    // Outer boundary: the bob repaints only this layer, not the page around
+    // it. Inner one: the SVG is recorded once and then only moved.
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        child: RepaintBoundary(
+          child: SvgPicture.asset(AppAssets.homeCover, width: widget.width),
+        ),
+        builder: (context, child) {
+          final dy = math.sin(_controller.value * 2 * math.pi) * 8;
 
-        return Transform.translate(offset: Offset(0, dy), child: child);
-      },
+          return Transform.translate(offset: Offset(0, dy), child: child);
+        },
+      ),
     );
   }
 }

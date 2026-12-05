@@ -40,9 +40,9 @@ class ProfileView extends StatelessWidget {
               child: _Intro(lang.personalDescription),
             ),
             const SizedBox(height: AppSpacing.xxl),
-            _Timeline(title: lang.workExperience, entries: state.work),
+            ..._timeline(lang.workExperience, state.work),
             const SizedBox(height: AppSpacing.xxl),
-            _Timeline(title: lang.education, entries: state.education),
+            ..._timeline(lang.education, state.education),
             const Footer(),
           ],
         );
@@ -96,26 +96,17 @@ class _Intro extends StatelessWidget {
   }
 }
 
-class _Timeline extends StatelessWidget {
-  const _Timeline({required this.title, required this.entries});
-
-  final String title;
-  final List<TimelineEntry> entries;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Reveal(child: SectionHeading(title: title)),
-        const SizedBox(height: AppSpacing.xl),
-        for (final (index, entry) in entries.indexed)
-          ProfileTimelineTile(
-            entry: entry,
-            index: index,
-            isLast: index == entries.length - 1,
-          ),
-      ],
-    );
-  }
-}
+/// A timeline as separate list items rather than one Column: the ListView
+/// then builds only the entries on screen. As a single child, all of them
+/// (cards, rails, bullets) were built in the page's first frame, which was
+/// the slow frame on opening Profile.
+List<Widget> _timeline(String title, List<TimelineEntry> entries) => [
+  Reveal(child: SectionHeading(title: title)),
+  const SizedBox(height: AppSpacing.xl),
+  for (final (index, entry) in entries.indexed)
+    ProfileTimelineTile(
+      entry: entry,
+      index: index,
+      isLast: index == entries.length - 1,
+    ),
+];

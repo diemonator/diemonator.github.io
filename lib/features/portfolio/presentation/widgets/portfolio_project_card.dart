@@ -205,20 +205,26 @@ class _ArtworkPanelState extends State<_ArtworkPanel>
           ],
         ),
       ),
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          final t = _controller.value * 2 * math.pi;
+      // Outer boundary: the float repaints only this layer, not the card.
+      // Inner one: the artwork is recorded once and then only moved.
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            final t = _controller.value * 2 * math.pi;
 
-          return Transform.translate(
-            offset: Offset(0, math.sin(t) * 6),
-            child: Transform.rotate(
-              angle: math.sin(t + 1) * 0.012,
-              child: child,
-            ),
-          );
-        },
-        child: SvgPicture.asset(widget.svg, height: widget.height),
+            return Transform.translate(
+              offset: Offset(0, math.sin(t) * 6),
+              child: Transform.rotate(
+                angle: math.sin(t + 1) * 0.012,
+                child: child,
+              ),
+            );
+          },
+          child: RepaintBoundary(
+            child: SvgPicture.asset(widget.svg, height: widget.height),
+          ),
+        ),
       ),
     );
   }
