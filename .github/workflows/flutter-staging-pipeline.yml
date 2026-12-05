@@ -17,7 +17,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Flutter
         uses: ./.github/actions/configure-flutter
@@ -46,7 +46,7 @@ jobs:
         run: flutter test --coverage
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage/lcov.info
@@ -61,7 +61,7 @@ jobs:
           --dart-define=BUILD_VERSION=$BUILD_VERSION-${GITHUB_SHA::7}
 
       - name: Upload Build Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: flutter-web-build
           path: build/web
@@ -72,7 +72,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Create key.properties
         run: |
@@ -123,7 +123,7 @@ jobs:
           --dart-define=BUILD_VERSION=$BUILD_VERSION-${GITHUB_SHA::7}
 
       - name: Upload Build Android APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: flutter-android-build
           path: build/app/outputs/flutter-apk/app-${{ vars.FLAVOR }}-release.apk
@@ -134,7 +134,7 @@ jobs:
 #
 #    steps:
 #      - name: Checkout Repository
-#        uses: actions/checkout@v4
+#        uses: actions/checkout@v7
 #
 #      - name: Setup Flutter
 #        uses: ./.github/actions/configure-flutter
@@ -163,7 +163,7 @@ jobs:
 #        run: flutter build ios --release
 #
 #      - name: Upload Build iOS IPA
-#        uses: actions/upload-artifact@v4
+#        uses: actions/upload-artifact@v7
 #        with:
 #          name: flutter-ios-build
 #          path: build/ios/Runner/Runner.ipa

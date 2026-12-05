@@ -14,7 +14,7 @@ runs:
   using: "composite"
   steps:
     - name: Setup Flutter SDK
-      uses: flutter-actions/setup-flutter@v4
+      uses: flutter-actions/setup-flutter@v5
       with:
         channel: stable
         version: ${{ inputs.flutter-version }}

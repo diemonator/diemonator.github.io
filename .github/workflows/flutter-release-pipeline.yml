@@ -17,7 +17,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Extract Build Number
         id: build_number
@@ -60,7 +60,7 @@ jobs:
           --dart-define=BUILD_VERSION=${{ steps.build_number.outputs.build_number }}
 
       - name: Upload Build Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: flutter-web-build
           path: build/web
@@ -72,18 +72,18 @@ jobs:
 
     steps:
       - name: Download Build Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: flutter-web-build
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Build Pages
         uses: actions/jekyll-build-pages@v1
 
       - name: Upload Pages Artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
 
   deploy:
     name: Deploy GitHub Pages
@@ -93,7 +93,7 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
     environment:
       name: github-pages
@@ -105,7 +105,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       
       - name: Extract Build Number
         id: build_number
@@ -162,7 +162,7 @@ jobs:
           --dart-define=BUILD_VERSION=${{ steps.build_number.outputs.build_number }}
 
       - name: Upload Build Android APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: flutter-android-build
           path: build/app/outputs/flutter-apk/app-${{ vars.FLAVOR }}-release.apk
@@ -180,7 +180,7 @@ jobs:
 #
 #    steps:
 #      - name: Checkout Repository
-#        uses: actions/checkout@v4
+#        uses: actions/checkout@v7
 #
 #      - name: Setup Flutter
 #        uses: ./.github/actions/configure-flutter
@@ -209,7 +209,7 @@ jobs:
 #        run: flutter build ios --release
 #
 #      - name: Upload Build iOS IPA
-#        uses: actions/upload-artifact@v4
+#        uses: actions/upload-artifact@v7
 #        with:
 #          name: flutter-ios-build
 #          path: build/ios/Runner/Runner.ipa
