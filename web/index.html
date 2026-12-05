@@ -84,6 +84,47 @@
       <p>This portfolio needs JavaScript enabled to run.</p>
     </main>
   </noscript>
-  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // Starts Flutter, first making sure the page is cross-origin isolated so
+    // skwasm runs multi-threaded (see coi_service_worker.js). On the very
+    // first visit the worker isn't controlling the page yet, so the page
+    // reloads once through it. The session flag stops a reload loop if
+    // isolation still fails (e.g. a browser without service workers in
+    // private mode); the app then starts single-threaded, as before.
+    (function () {
+      function start() {
+        var script = document.createElement('script');
+        script.src = 'flutter_bootstrap.js';
+        script.async = true;
+        document.body.appendChild(script);
+      }
+
+      if (window.crossOriginIsolated || !window.isSecureContext ||
+          !('serviceWorker' in navigator)) {
+        start();
+        return;
+      }
+
+      navigator.serviceWorker.register('coi_service_worker.js').then(function () {
+        if (navigator.serviceWorker.controller) {
+          // Controlled but still not isolated: reloading won't help.
+          start();
+          return;
+        }
+        var reloaded = false;
+        try {
+          reloaded = sessionStorage.getItem('coiReload') === '1';
+          sessionStorage.setItem('coiReload', '1');
+        } catch (e) {}
+        if (reloaded) {
+          start();
+          return;
+        }
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          location.reload();
+        }, { once: true });
+      }, start);
+    })();
+  </script>
 </body>
 </html>
