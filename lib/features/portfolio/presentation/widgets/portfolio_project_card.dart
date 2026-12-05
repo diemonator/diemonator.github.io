@@ -1,8 +1,12 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/constants/app_assets.dart';
+import '../../../../core/extensions/language_extensions.dart';
 import '../../../../core/extensions/media_query_extensions.dart';
 import '../../../../core/themes/app_colors.dart';
 import '../../../../core/themes/app_spacing.dart';
@@ -56,6 +60,10 @@ class PortfolioProjectCard extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         ProjectDescription(project.description),
+        if (project.gitHubLink case final link?) ...[
+          const SizedBox(height: AppSpacing.md),
+          _ViewCodeButton(link),
+        ],
       ],
     );
 
@@ -211,6 +219,45 @@ class _ArtworkPanelState extends State<_ArtworkPanel>
           );
         },
         child: SvgPicture.asset(widget.svg, height: widget.height),
+      ),
+    );
+  }
+}
+
+/// Opens the project's repository in the browser.
+class _ViewCodeButton extends StatelessWidget {
+  const _ViewCodeButton(this.url);
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: OutlinedButton.icon(
+        onPressed: () {
+          HapticFeedback.lightImpact();
+          launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+        },
+        icon: SvgPicture.asset(
+          AppAssets.github,
+          width: 18,
+          height: 18,
+          colorFilter: ColorFilter.mode(
+            context.colors.onSurface,
+            BlendMode.srcIn,
+          ),
+        ),
+        label: Text(context.appLocalizations.viewCode),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: context.colors.onSurface,
+          side: BorderSide(color: context.colors.outline),
+          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+        ),
       ),
     );
   }

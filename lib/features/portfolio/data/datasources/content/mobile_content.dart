@@ -22,7 +22,6 @@ Imgur Flutter is a cutting-edge mobile app built with Flutter, leveraging powerf
 🔹 Testing & Code Generation: Freezed, JSON Serializable, Bloc Test
 
 Built for speed, reliability, and a smooth user experience. 🚀''',
-      gitHubLink: 'https://',
     ),
     PortfolioProject(
       svgLanguage: AppAssets.flutter,
@@ -39,7 +38,6 @@ Application is a modular Flutter project structured with Melos, enabling efficie
 🔹 Code Generation: freezed, json_serializable, build_runner for efficiency.
 
 Built for scalability, maintainability, and modular development using Melos! 🚀✨''',
-      gitHubLink: 'https://',
     ),
     PortfolioProject(
       svgLanguage: AppAssets.flutter,
@@ -58,7 +56,6 @@ A next-gen IPTV streaming app designed for seamless live TV and on-demand conten
 🔹 Testing & Code Generation: Freezed, JSON Serializable.
 
 A feature-rich, visually immersive IPTV experience with high-quality streaming and intuitive navigation! 🚀🎬''',
-      gitHubLink: 'https://',
     ),
     PortfolioProject(
       svgLanguage: AppAssets.flutter,
@@ -78,7 +75,6 @@ A cutting-edge Flutter application built with a clean, modular architecture ensu
 🔹 JSON & Code Generation – json_annotation, equatable for efficient data handling.
 
 A robust, modular, and future-proof Flutter application designed to scale effortlessly! 🚀📱''',
-      gitHubLink: '',
     ),
     PortfolioProject(
       svgLanguage: AppAssets.flutter,
@@ -100,7 +96,6 @@ Jobs Flutter is a Flutter module designed to be seamlessly embedded into existin
 🔹 Code Generation: Freezed, JSON Serializable, Build Runner for optimized performance.
 
 A scalable, flexible, and performance-optimized Flutter module with native and web support, plus deep Method Channel integration! 🚀🔥''',
-      gitHubLink: '',
     ),
     PortfolioProject(
       svgLanguage: AppAssets.flutter,
@@ -120,7 +115,6 @@ Smart Budgeting App is a highly structured boilerplate for scalable app developm
 🔹 Code Generation: Freezed, JSON Serialization, Isar Generator.
 
 Optimized for performance, modularity, and multilingual support! 🚀''',
-      gitHubLink: '',
     ),
     PortfolioProject(
       svgLanguage: AppAssets.flutter,
