@@ -1,11 +1,14 @@
 name: PR Checks
 
-# Gate every pull request into main before it merges: the push pipelines only
-# run after the fact.
+# Gate every pull request into main and dev before it merges: the push
+# pipelines only run after the fact. The job name is a required status check
+# in the main and dev rulesets, so renaming it blocks merges until the
+# rulesets are updated.
 on:
   pull_request:
     branches:
       - main
+      - dev
 
 permissions:
   contents: read
