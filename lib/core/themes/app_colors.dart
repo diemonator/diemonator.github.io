@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// "Ink & Ember": a warm neutral ground with a single ember accent.
 ///

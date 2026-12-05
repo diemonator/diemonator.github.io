@@ -1,6 +1,6 @@
 import 'dart:developer';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:result_dart/result_dart.dart';
 
 import '../../domain/models/app_settings/app_settings.dart';

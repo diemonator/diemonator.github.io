@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:portfolio/core/extensions/nav_items_extensions.dart';
 import 'package:portfolio/core/localization/generated/app_localizations.dart';
 import 'package:portfolio/core/navigation/app_routes.dart';

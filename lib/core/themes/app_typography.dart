@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Editorial type scale: tight, heavy display sizes over a comfortable body.
 ///
